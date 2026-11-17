@@ -4,6 +4,11 @@ A full-stack Web3 DApp where users buy a custom **KHC** ERC20 token with **USDC*
 then spend **exactly 5 KHC** to auto-mint **1 unique NFT**. Built as a university
 assignment with professional, security-first practices.
 
+> ### 📍 Status at a glance
+> - **Phase 0 & 1 complete** — `KhalidToken.sol` built, compiles clean, **14/14 local tests pass**.
+> - **🔴 NOT deployed to Sepolia yet.** No contract address / tx hash exists — contracts are only compiled and tested on Foundry's local EVM. Real Sepolia deployment is planned for **Phase 5** (or an optional practice deploy earlier).
+> - Local Foundry tests need **no MetaMask / no RPC** — they run on a throwaway in-memory blockchain. See [`docs/phase-1-erc20.md`](docs/phase-1-erc20.md).
+
 ## Three custom smart contracts (and only three)
 
 | Contract | Standard | Role |
@@ -47,10 +52,41 @@ See [`docs/phase-0-setup.md`](docs/phase-0-setup.md) for full environment + arch
 
 ## Documentation (Roman Urdu + English terms)
 
-Each phase has a beginner-friendly doc in [`docs/`](docs/).
+Beginner-friendly docs in [`docs/`](docs/):
+
+| Doc | Kya hai |
+|-----|---------|
+| [`docs/phase-0-setup.md`](docs/phase-0-setup.md) | Environment, Foundry setup, architecture diagram, command reference |
+| [`docs/phase-1-erc20.md`](docs/phase-1-erc20.md) | KhalidToken (ERC20) — functions, tests, security |
+| [`docs/project-files.md`](docs/project-files.md) | **Har file ka ek-nazar summary/abstract** |
 
 ## Security highlights
 
 - Admin-only ERC20 minting · SafeERC20 transfers · ReentrancyGuard on purchases
 - NFT ownership transferred to `TokenToNFT` (no admin free-mint bypass)
 - Secrets via `.env` (git-ignored) or Foundry keystore — never in source or frontend
+
+---
+
+## 📁 Project Files — Summary / Abstract
+
+Ek nazar me har file kya karti hai (detail: [`docs/project-files.md`](docs/project-files.md)):
+
+| File | Status | Abstract (ek line) |
+|------|--------|--------------------|
+| `src/KhalidToken.sol` | 🟢 built + tested | ERC20 KHC token; 1,000,000 supply to admin; `onlyOwner` mint; 18 decimals. |
+| `src/KhalidNFT.sol` | ⬜ Phase 2 | (Planned) ERC721 NFT, unique IDs, IPFS metadata, owner-only mint. |
+| `src/TokenToNFT.sol` | ⬜ Phase 3–4 | (Planned) Owns the NFT; 5 KHC → 1 NFT; sells KHC for USDC. |
+| `test/KhalidToken.t.sol` | 🟢 14/14 pass | Foundry tests for KhalidToken on local EVM (no MetaMask needed). |
+| `foundry.toml` | ✅ | Foundry config: solc 0.8.28, remappings, RPC + Etherscan via env. |
+| `remappings.txt` | ✅ | `@openzeppelin/...` → `lib/` import shortcuts. |
+| `foundry.lock` / `.gitmodules` | ✅ | Lock library versions (OZ v5.7, forge-std v1.17). |
+| `.env.example` | ✅ | Secrets template (copy → `.env`, fill real values, never commit). |
+| `.gitignore` | ✅ | Ignores `.env`, `out/`, `cache/`, `node_modules/`; keeps `docs/`. |
+| `docs/phase-0-setup.md` | 🟢 | Phase 0 full write-up (Roman Urdu). |
+| `docs/phase-1-erc20.md` | 🟢 | Phase 1 full write-up (Roman Urdu). |
+| `docs/project-files.md` | 🟢 | Per-file summary/abstract guide. |
+| `deployments/.gitkeep` | ✅ | Placeholder; deployed addresses JSON aayega (Phase 5). |
+| `lib/` | ✅ (external) | OpenZeppelin + forge-std — installed libraries, hamara code nahi. |
+
+> 🔴 **Deployment:** Abhi tak koi contract Sepolia par deploy nahi hua (`broadcast/` folder nahi bana). Jab deploy hoga, address + tx hash + Etherscan link yahan add honge.
