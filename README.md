@@ -5,8 +5,9 @@ then spend **exactly 5 KHC** to auto-mint **1 unique NFT**. Built as a universit
 assignment with professional, security-first practices.
 
 > ### 📍 Status at a glance
-> - **Phase 0–4 complete** — all three contracts built incl. USDC→KHC sale (1 USDC = 10 KHC, owner-configurable), compile clean, **64/64 local tests pass**.
-> - **🔴 NOT deployed to Sepolia yet.** No contract address / tx hash exists — contracts are only compiled and tested on Foundry's local EVM. All three deploy together in **Phase 5**.
+> - **Phase 0–4 complete + Phase 5 deploy script ready** — all three contracts built, **64/64 local tests pass**, `script/Deploy.s.sol` compiles.
+> - **🔴 NOT deployed to Sepolia yet.** The deploy script is ready but **not broadcast** — awaiting your `.env` (RPC, keystore, verified USDC) + review before `forge script --broadcast`. No contract address / tx hash exists yet.
+> - ✅ Verified Circle Sepolia USDC: `0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238`.
 > - Local Foundry tests need **no MetaMask / no RPC** — they run on a throwaway in-memory blockchain. See [`docs/phase-1-erc20.md`](docs/phase-1-erc20.md).
 
 ## Three custom smart contracts (and only three)
@@ -45,7 +46,7 @@ See [`docs/phase-0-setup.md`](docs/phase-0-setup.md) for full environment + arch
 | 2 | `KhalidNFT.sol` (ERC721) + tests | ✅ **Complete** (16/16 tests pass) |
 | 3 | `TokenToNFT.sol` (5 KHC → 1 NFT) + ownership transfer + tests | ✅ **Complete** (18/18 tests pass) |
 | 4 | USDC → KHC purchase + treasury + tests | ✅ **Complete** (16/16 USDC tests pass) |
-| 5 | Deploy to Sepolia + Etherscan verify | ⏳ Awaiting approval |
+| 5 | Deploy to Sepolia + Etherscan verify | 🟡 **Script ready** — awaiting your `.env` + `--broadcast` |
 | 6 | React + Vite frontend DApp | ⬜ Not started |
 | 7 | Backend / IPFS helper (only if needed) | ⬜ Not started |
 | 8 | End-to-end multi-wallet testing | ⬜ Not started |
@@ -61,6 +62,7 @@ Beginner-friendly docs in [`docs/`](docs/):
 | [`docs/phase-2-erc721.md`](docs/phase-2-erc721.md) | KhalidNFT (ERC721) — unique IDs, IPFS metadata, tests |
 | [`docs/phase-3-token-to-nft.md`](docs/phase-3-token-to-nft.md) | TokenToNFT — 5 KHC → 1 NFT, SafeERC20, reentrancy, tests |
 | [`docs/phase-4-usdc-purchases.md`](docs/phase-4-usdc-purchases.md) | USDC → KHC — decimals math, rate, inventory, treasury, tests |
+| [`docs/phase-5-deployment.md`](docs/phase-5-deployment.md) | Sepolia deploy — RPC/keystore setup, deploy script, cast testing |
 | [`docs/project-files.md`](docs/project-files.md) | **Har file ka ek-nazar summary/abstract** |
 
 ## Security highlights
@@ -92,7 +94,8 @@ Ek nazar me har file kya karti hai (detail: [`docs/project-files.md`](docs/proje
 | `docs/phase-0-setup.md` | 🟢 | Phase 0 full write-up (Roman Urdu). |
 | `docs/phase-1-erc20.md` | 🟢 | Phase 1 full write-up (Roman Urdu). |
 | `docs/project-files.md` | 🟢 | Per-file summary/abstract guide. |
-| `deployments/.gitkeep` | ✅ | Placeholder; deployed addresses JSON aayega (Phase 5). |
+| `script/Deploy.s.sol` | 🟡 ready | Deploys all 3 + ownership transfer + KHC inventory + metadata; writes `deployments/sepolia.json`. |
+| `deployments/sepolia.example.json` | ✅ | Shape of the deployed-addresses JSON (real one written at deploy). |
 | `lib/` | ✅ (external) | OpenZeppelin + forge-std — installed libraries, hamara code nahi. |
 
 > 🔴 **Deployment:** Abhi tak koi contract Sepolia par deploy nahi hua (`broadcast/` folder nahi bana). Jab deploy hoga, address + tx hash + Etherscan link yahan add honge.
