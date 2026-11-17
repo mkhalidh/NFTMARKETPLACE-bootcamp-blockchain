@@ -1,0 +1,121 @@
+/* Fonts (Inter + JetBrains Mono) load via <link> in index.html. */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    scrollbar-color: #363b43 #0f1113;
+    scroll-behavior: smooth;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+
+  body {
+    @apply bg-ink text-fg font-sans antialiased;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Browser surfaces themed from the palette (craft floor). */
+  ::selection {
+    background: rgba(255, 90, 31, 0.28);
+    color: #fff;
+  }
+
+  ::-webkit-scrollbar {
+    width: 11px;
+    height: 11px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #0f1113;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #2a2e35;
+    border: 2px solid #0f1113;
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #363b43;
+  }
+
+  /* Caret + focus ring in the accent. */
+  * {
+    caret-color: #ff5a1f;
+  }
+  :focus-visible {
+    outline: 2px solid #ff5a1f;
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  /* Tabular numerals wherever on-chain figures appear. */
+  .nums {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: 'tnum' 1;
+  }
+}
+
+@layer components {
+  /* Small quiet label — sans, not a mono costume. Mono is reserved for data. */
+  .label {
+    @apply text-[11px] font-medium uppercase tracking-[0.08em] text-fg-faint;
+  }
+
+  /* A machined plate: the recurring container, not a glassy card. */
+  .plate {
+    @apply rounded-plate border border-hair bg-ink-800;
+  }
+
+  /* Molten dot — the "live" indicator. */
+  .live-dot {
+    @apply inline-block h-[7px] w-[7px] rounded-full bg-molten;
+  }
+}
+
+@layer utilities {
+  @keyframes toastIn {
+    from {
+      opacity: 0;
+      transform: translateY(8px) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  /* Fine engineering grid, used sparingly as a real surface texture. */
+  .grid-rule {
+    background-image:
+      linear-gradient(to right, rgba(54, 59, 67, 0.35) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(54, 59, 67, 0.35) 1px, transparent 1px);
+    background-size: 64px 64px;
+  }
+  .grid-rule-fade {
+    -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 30%, transparent 75%);
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 30%, transparent 75%);
+  }
+
+  /* Entrance default: already-legible, GSAP only refines. Reduced-motion safe. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.001ms !important;
+      transition-duration: 0.001ms !important;
+    }
+  }
+}

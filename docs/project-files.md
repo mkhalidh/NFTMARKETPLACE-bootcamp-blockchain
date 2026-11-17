@@ -1,7 +1,10 @@
 # 📁 Project Files — Summary / Abstract Guide
 
 > **Maqsad:** Is file ko parh kar sirf ek nazar me samajh aa jaye ke project ki **har file kya karti hai** aur **ab tak kya hua hai** — bina code khole.
-> **Status:** Phase 0–4 ✅ · Factory (NFTFactory) ✅ · deploy script ready (local tests **90/90 pass**) · **Sepolia deploy abhi NAHI hua** (script ready, aap `--broadcast` karenge).
+> **Status:** Phase 0–4 ✅ · Factory ✅ · Frontend (Phase 6) ✅ · IPFS docs (Phase 7) ✅ · E2E procedure (Phase 8) ✅ · tests **90/90** · **Sepolia deploy + Vercel abhi NAHI hua** (aap `--broadcast` karenge).
+
+### `frontend/` — 🟢 *built (The Foundry DApp)*
+**Abstract:** React + Vite + Tailwind + ethers v6 + GSAP + lucide. Minimal "Foundry" design (Inter + JetBrains Mono, graphite + molten accent, ownership-schematic signature). Pages: Landing, Explore (reads factory registry), Create (createProject form + live schematic), Project detail (buy token / mint NFT / my NFTs / admin controls), 404. Wallet context (MetaMask + Sepolia switch), toast tx-feedback, skeleton/empty/error/not-configured states. No secrets in browser; payment authority on-chain. Deploy: Vercel (root `frontend`). Detail: [[phase-6-frontend]] doc.
 
 ---
 
