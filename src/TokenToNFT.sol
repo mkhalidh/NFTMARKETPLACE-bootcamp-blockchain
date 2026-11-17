@@ -34,14 +34,12 @@ contract TokenToNFT is Ownable, ReentrancyGuard {
     /// @notice NFT collection jise ye contract mint karta hai.
     KhalidNFT public immutable nft;
 
-    /// @notice NFT ki keemat whole tokens me (exactly 5).
-    uint256 public constant NFT_PRICE_TOKENS = 5;
+    /// @notice NFT ki keemat WHOLE tokens me (per-project configurable; Khalid default = 5).
+    uint256 public immutable nftPriceTokens;
     /// @notice NFT price RAW units me (5 × 10^khcDecimals).
     uint256 public immutable nftPrice;
 
-    /// @notice Default initial rate: 1 whole USDC = 10 whole KHC.
-    uint256 public constant INITIAL_KHC_PER_USDC = 10;
-    /// @notice Kitne WHOLE KHC milte hain per WHOLE USDC. Owner badal sakta hai (`setRate`).
+    /// @notice Kitne WHOLE KHC per WHOLE USDC (per-project configurable; Khalid default = 10). Owner `setRate`.
     uint256 public khcPerUsdc;
 
     /// @dev 10^usdcDecimals (e.g. 10^6) aur 10^khcDecimals (e.g. 10^18) — conversion ke liye.
@@ -72,19 +70,30 @@ contract TokenToNFT is Ownable, ReentrancyGuard {
     error ZeroOutput();
     error InsufficientInventory(uint256 available, uint256 required);
     error InvalidRate();
+    error InvalidPrice();
 
     /**
-     * @param initialOwner Admin.
-     * @param khcToken     KhalidToken (KHC) — NFT payment + jo KHC bikti hai.
-     * @param khalidNft    KhalidNFT — jise ye contract own + mint karega.
-     * @param usdcToken    USDC — jisse user KHC khareedta hai (verified Sepolia address).
+     * @param initialOwner    Admin (project creator).
+     * @param khcToken        KhalidToken (KHC) — NFT payment + jo KHC bikti hai.
+     * @param khalidNft       KhalidNFT — jise ye contract own + mint karega.
+     * @param usdcToken       USDC — jisse user KHC khareedta hai (verified Sepolia address).
+     * @param nftPriceTokens_ NFT ki keemat WHOLE tokens me (e.g. 5). > 0.
+     * @param initialRate_    USDC→KHC rate (whole KHC per whole USDC, e.g. 10). > 0.
      */
-    constructor(address initialOwner, address khcToken, address khalidNft, address usdcToken)
-        Ownable(initialOwner)
-    {
+    constructor(
+        address initialOwner,
+        address khcToken,
+        address khalidNft,
+        address usdcToken,
+        uint256 nftPriceTokens_,
+        uint256 initialRate_
+    ) Ownable(initialOwner) {
         if (khcToken == address(0) || khalidNft == address(0) || usdcToken == address(0)) {
             revert ZeroAddress();
         }
+        if (nftPriceTokens_ == 0) revert InvalidPrice();
+        if (initialRate_ == 0) revert InvalidRate();
+
         khc = IERC20(khcToken);
         nft = KhalidNFT(khalidNft);
         usdc = IERC20(usdcToken);
@@ -94,8 +103,9 @@ contract TokenToNFT is Ownable, ReentrancyGuard {
         _khcScale = 10 ** khcDec;
         _usdcScale = 10 ** usdcDec;
 
-        nftPrice = NFT_PRICE_TOKENS * _khcScale; // 5 × 10^18
-        khcPerUsdc = INITIAL_KHC_PER_USDC; // 10
+        nftPriceTokens = nftPriceTokens_;
+        nftPrice = nftPriceTokens_ * _khcScale; // e.g. 5 * 10^18
+        khcPerUsdc = initialRate_; // e.g. 10
     }
 
     // =========================================================================

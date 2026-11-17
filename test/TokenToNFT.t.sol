@@ -59,10 +59,10 @@ contract TokenToNFTTest is Test {
 
     function setUp() public {
         // 1. Deploy teenon contracts (admin owner).
-        khc = new KhalidToken(admin);
-        nft = new KhalidNFT(admin);
+        khc = new KhalidToken(admin, "Khalid Token", "KHC", 1_000_000 ether);
+        nft = new KhalidNFT(admin, "Khalid NFT", "KNFT");
         usdc = new MockUSDC();
-        t2n = new TokenToNFT(admin, address(khc), address(nft), address(usdc));
+        t2n = new TokenToNFT(admin, address(khc), address(nft), address(usdc), 5, 10);
 
         vm.startPrank(admin);
         // 2. NFT ownership TokenToNFT ko transfer (Phase 5 ka key step — yahan test ke liye).
@@ -91,18 +91,28 @@ contract TokenToNFTTest is Test {
     function test_Constructor_SetsConfig() public view {
         assertEq(address(t2n.khc()), address(khc));
         assertEq(address(t2n.nft()), address(nft));
-        assertEq(t2n.NFT_PRICE_TOKENS(), 5);
+        assertEq(t2n.nftPriceTokens(), 5);
         assertEq(t2n.nftPrice(), PRICE); // 5 × 10^18
     }
 
     function test_ConstructorRejectsZeroAddress() public {
         vm.expectRevert(TokenToNFT.ZeroAddress.selector);
-        new TokenToNFT(admin, address(0), address(nft), address(usdc));
+        new TokenToNFT(admin, address(0), address(nft), address(usdc), 5, 10);
     }
 
     function test_ConstructorRejectsZeroUSDC() public {
         vm.expectRevert(TokenToNFT.ZeroAddress.selector);
-        new TokenToNFT(admin, address(khc), address(nft), address(0));
+        new TokenToNFT(admin, address(khc), address(nft), address(0), 5, 10);
+    }
+
+    function test_ConstructorRejectsZeroPrice() public {
+        vm.expectRevert(TokenToNFT.InvalidPrice.selector);
+        new TokenToNFT(admin, address(khc), address(nft), address(usdc), 0, 10);
+    }
+
+    function test_ConstructorRejectsZeroRate() public {
+        vm.expectRevert(TokenToNFT.InvalidRate.selector);
+        new TokenToNFT(admin, address(khc), address(nft), address(usdc), 5, 0);
     }
 
     function test_OwnsNFTContract_AfterTransfer() public view {
@@ -239,7 +249,7 @@ contract TokenToNFTTest is Test {
 
     function test_BuyNFT_RevertsIfContractNotNFTOwner_AndPaymentRolledBack() public {
         // Ek naya TokenToNFT jo NFT ka owner NAHI hai.
-        TokenToNFT t2nBad = new TokenToNFT(admin, address(khc), address(nft), address(usdc));
+        TokenToNFT t2nBad = new TokenToNFT(admin, address(khc), address(nft), address(usdc), 5, 10);
         vm.startPrank(admin);
         string[] memory uris = new string[](1);
         uris[0] = URI_1;
@@ -368,7 +378,6 @@ contract TokenToNFTTest is Test {
     }
 
     function test_USDC_InitialRateAndConfig() public view {
-        assertEq(t2n.INITIAL_KHC_PER_USDC(), 10);
         assertEq(t2n.khcPerUsdc(), 10);
         assertEq(address(t2n.usdc()), address(usdc));
         assertEq(usdc.decimals(), 6); // confirm 6, not 18

@@ -1,24 +1,28 @@
 # 📁 Project Files — Summary / Abstract Guide
 
 > **Maqsad:** Is file ko parh kar sirf ek nazar me samajh aa jaye ke project ki **har file kya karti hai** aur **ab tak kya hua hai** — bina code khole.
-> **Status:** Phase 0–4 ✅ · Phase 5 deploy script ready (local tests **64/64 pass**) · **Sepolia deploy abhi NAHI hua** (script ready, aap `--broadcast` karenge).
+> **Status:** Phase 0–4 ✅ · Factory (NFTFactory) ✅ · deploy script ready (local tests **90/90 pass**) · **Sepolia deploy abhi NAHI hua** (script ready, aap `--broadcast` karenge).
 
 ---
 
 ## 🧱 Smart Contracts (`src/`)
 
+### `src/NFTFactory.sol`  🟢 *built + locally tested*
+**Abstract:** **Factory contract** — ek `createProject(params)` call me poora project deploy karti hai: ERC20 + ERC721 NFT + TokenToNFT, inhe connect karti hai, NFT ownership TokenToNFT ko deti hai, aur on-chain **registry** rakhti hai. Har project independent (apna token/NFT/price/rate/admin). Key: `creator = msg.sender` (external wallet) har contract ko explicit `initialOwner` banta — factory khud kuch own nahi karti. Inventory auto-deposit NAHI karti (creator baad me karta).
+*Custom:* `createProject`, `projectCount`, `getProject`, `getProjectsByCreator`.
+
 ### `src/KhalidToken.sol`  🟢 *built + locally tested*
-**Abstract:** Hamari project ki currency — ek ERC20 token jiska naam **"Khalid Token"**, symbol **KHC**, 18 decimals. Deploy par admin ko **1,000,000 KHC** mil jate hain. Sirf admin (`onlyOwner`) aur tokens `mint()` kar sakta hai — koi aam user nahi. Baaki saara standard behaviour (`transfer`, `approve`, `transferFrom`, `allowance`, `balanceOf`) OpenZeppelin se inherited hai. **Yahi KHC aage NFT khareedne (5 KHC = 1 NFT) aur USDC se buy karne me use hoga.**
-*Custom code:* `constructor` + `mint()`. *OZ se:* `ERC20`, `Ownable`.
+**Abstract:** Project ki currency — ek ERC20 token jiska **name/symbol/initialSupply ab configurable** (constructor se). Original Khalid default: "Khalid Token"/"KHC"/1,000,000. Sirf admin (`onlyOwner`) `mint()` kar sakta. Baaki standard behaviour OZ se. Yahi token NFT khareedne + USDC se buy karne me use hota hai.
+*Custom:* `constructor(owner, name, symbol, supply)` + `mint()`. *OZ se:* `ERC20`, `Ownable`.
 
 ### `src/KhalidNFT.sol`  🟢 *built + locally tested*
-**Abstract:** ERC721 NFT collection (naam **"Khalid NFT"**, symbol **KNFT**). Har NFT ka **unique tokenId** (1, 2, 3… auto-increment, duplicate kabhi nahi) aur apni **per-token IPFS metadata URI** (`ERC721URIStorage`). Mint sirf `onlyOwner` (`safeMint(to, uri)` → tokenId return). URI owner deta hai (user nahi) → approved artwork safe. Ownership Phase 3 me `TokenToNFT` ko transfer hogi. Emits `NFTMinted`.
+**Abstract:** ERC721 NFT collection (**name/symbol ab configurable** constructor se). Har NFT ka **unique tokenId** (1, 2, 3… auto-increment, duplicate kabhi nahi) aur apni **per-token IPFS metadata URI** (`ERC721URIStorage`). Mint sirf `onlyOwner` (`safeMint(to, uri)` → tokenId return). URI owner deta hai (user nahi) → approved artwork safe. Ownership Phase 3 me `TokenToNFT` ko transfer hogi. Emits `NFTMinted`.
 *Custom:* `constructor`, `safeMint()`, `totalMinted()`. *OZ se:* `ERC721`, `ERC721URIStorage`, `Ownable`.
 
 ### `src/TokenToNFT.sol`  🟢 *built + locally tested (Phase 3 + 4)*
 **Abstract:** Payment + mint engine; `KhalidNFT` ka **owner**. **Do alag workflows:**
 - **(A) USDC → KHC:** `buyTokensWithUSDC(usdcAmount)` — user USDC deke KHC khareede. Rate default **1 USDC = 10 KHC**, `setRate` se owner-configurable. USDC (6) vs KHC (18) decimals `IERC20Metadata.decimals()` se handle. Admin `depositKHCInventory` se KHC supply; USDC treasury `withdrawUSDC` (onlyOwner).
-- **(B) 5 KHC → 1 NFT:** `buyNFT()` — exactly 5 KHC le (`SafeERC20`) aur admin-approved next IPFS URI se 1 NFT mint kare (buyer URI nahi de sakta). `withdrawTokens` (onlyOwner).
+- **(B) price → 1 NFT:** `buyNFT()` — **configurable price** (default 5 KHC) le (`SafeERC20`) aur admin-approved next IPFS URI se 1 NFT mint kare (buyer URI nahi de sakta). `withdrawTokens` (onlyOwner).
 
 Dono `ReentrancyGuard` + CEI; fail → full revert; no free-mint/admin-bypass; USDC address immutable (deploy par verified Sepolia USDC).
 *Custom:* `constructor`, `buyTokensWithUSDC`, `quoteKHCForUSDC`, `depositKHCInventory`, `setRate`, `withdrawUSDC`, `addMetadataURIs`, `buyNFT`, `withdrawTokens`, views. *OZ se:* `SafeERC20`, `ReentrancyGuard`, `Ownable`, `IERC20(Metadata)`.
@@ -36,7 +40,10 @@ Dono `ReentrancyGuard` + CEI; fail → full revert; no free-mint/admin-bypass; U
 ### `test/KhalidNFT.t.sol`  🟢 *16/16 pass*
 **Abstract:** KhalidNFT ke Foundry tests (local EVM). Check: name/symbol, owner, incrementing unique IDs, per-token URI, balanceOf/ownerOf, `NFTMinted` event, **non-owner mint reject**, zero-address/nonexistent-token reverts, NFT transfer + approval flow, **ownership transfer to (simulated) TokenToNFT with no admin bypass**, aur 256-run fuzz for sequential IDs.
 
-### `test/TokenToNFT.t.sol`  🟢 *34/34 pass*
+### `test/NFTFactory.t.sol`  🟢 *24/24 pass*
+**Abstract:** NFTFactory ke tests — all-three-deploy, project-specific name/symbol, supply, configurable price/rate, ERC20/TokenToNFT owner = creator, NFT owner = TokenToNFT, factory retains no ownership, two independent projects, cross-project isolation, user can't mint another project's token, direct NFT mint blocked, successful payment = 1 NFT, allowance revert, invalid params (zero usdc/supply/price/rate/empty symbol), registry correctness, ProjectCreated event, USDC purchase with project token.
+
+### `test/TokenToNFT.t.sol`  🟢 *36/36 pass*
 **Abstract:** TokenToNFT ke tests (+ malicious `ReentrantBuyer`). **NFT (18):** config, ownership verify, metadata add, successful buy, exactly-5-KHC deduct, unique IDs + FIFO URIs, allowance/balance reverts, inventory exhaustion (no payment), mint-fail rollback, no admin bypass, reentrancy blocked, owner-only withdraw, fuzz. **USDC (16):** rate/config, decimals quote (1→10, 2.5→25), successful buy, fractional, zero-amount, insufficient inventory/allowance/balance, setRate (owner-only, zero reject), deposit (owner-only), USDC withdraw (owner-only), **USDC→KHC→NFT full flow**, zero-USDC constructor.
 
 ---
@@ -84,6 +91,9 @@ Dono `ReentrancyGuard` + CEI; fail → full revert; no free-mint/admin-bypass; U
 ### `docs/phase-4-usdc-purchases.md`  🟢
 **Abstract:** Phase 4 ka poora record (Roman Urdu) — USDC→KHC workflow, **6 vs 18 decimals conversion math** (worked examples), rate/inventory/treasury functions, `buyTokensWithUSDC()` ka step-by-step, 16 USDC test cases, security + deployment note (MockUSDC vs verified Sepolia USDC).
 
+### `docs/phase-5-factory.md`  🟢
+**Abstract:** NFTFactory ka poora record (Roman Urdu) — factory contract kya/kyun, `new` se deployment, **`msg.sender` ka masla** aur dynamic ownership, Factory→ERC20→NFT→TokenToNFT workflow (sequence diagram), Ali/Ahmed do-project example, 24 test cases, gas + security.
+
 ### `docs/phase-5-deployment.md`  🟢
 **Abstract:** Phase 5 ka poora record (Roman Urdu) — RPC/keystore/env/funding ka step-by-step VS Code setup, verified Circle USDC address, deploy script explanation, har command ka matlab/input/output, review checklist, deploy-ke-baad `cast` manual testing steps. (Deploy abhi pending — aap karenge.)
 
@@ -95,7 +105,7 @@ Dono `ReentrancyGuard` + CEI; fail → full revert; no free-mint/admin-bypass; U
 ## 📦 Other
 
 ### `script/Deploy.s.sol`  🟡 *ready (not broadcast)*
-**Abstract:** Foundry deploy script. Ek sequence me: KHC → NFT → TokenToNFT(verified USDC) deploy → `nft.transferOwnership(t2n)` → 10,000 KHC inventory deposit → 2 approved IPFS URIs register → addresses console + `deployments/sepolia.json` me likhta hai. Dry-run se review, phir `--broadcast --verify` se real deploy. Compiles clean; abhi tak broadcast nahi hua.
+**Abstract:** Foundry deploy script (factory-based). Ek sequence me: **NFTFactory deploy** → `createProject(Khalid params, verified USDC)` → creator (= deployer) **10,000 KHC inventory deposit** → **2 approved IPFS URIs register** → addresses console + `deployments/sepolia.json` (NFTFactory + creator + 3 contracts) me likhta hai. Dry-run se review, phir `--broadcast --verify`. Compiles clean; abhi tak broadcast nahi hua.
 
 ### `deployments/sepolia.example.json`
 **Abstract:** Deployed-addresses JSON ka shape/template (admin, USDC, KHC, NFT, TokenToNFT). Real `deployments/sepolia.json` script `--broadcast` par khud likhta hai.
@@ -116,7 +126,7 @@ Dono `ReentrancyGuard` + CEI; fail → full revert; no free-mint/admin-bypass; U
 | Cheez | Status |
 |-------|--------|
 | Local compile (`forge build`) | ✅ Successful |
-| Local tests (`forge test`) | ✅ 64/64 pass (KHC 14 + NFT 16 + TokenToNFT 34) |
+| Local tests (`forge test`) | ✅ 90/90 pass (Factory 24 + KHC 14 + NFT 16 + TokenToNFT 36) |
 | Sepolia deploy (`--broadcast`) | 🔴 **NOT DONE** (no address, no tx hash) |
 | Etherscan verify | 🔴 Not done |
 
