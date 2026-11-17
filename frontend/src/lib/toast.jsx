@@ -56,7 +56,7 @@ function ToastRow({ toast, onClose }) {
       <div className="min-w-0 flex-1">
         <p className="text-[13px] font-medium text-fg">{title}</p>
         {message && <p className="mt-0.5 text-[12px] leading-snug text-fg-dim">{message}</p>}
-        {hash && (
+        {hash && explorerTx(hash) && (
           <a
             href={explorerTx(hash)}
             target="_blank"

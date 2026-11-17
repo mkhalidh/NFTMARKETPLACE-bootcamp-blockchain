@@ -1,6 +1,12 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { BrowserProvider, JsonRpcProvider } from 'ethers'
-import { SEPOLIA_CHAIN_ID, SEPOLIA_CHAIN_HEX, SEPOLIA_PARAMS, PUBLIC_RPC_URL } from '../config/contracts'
+import {
+  TARGET_CHAIN_ID,
+  TARGET_CHAIN_HEX,
+  TARGET_CHAIN_NAME,
+  TARGET_CHAIN_PARAMS,
+  PUBLIC_RPC_URL,
+} from '../config/contracts'
 
 const WalletCtx = createContext(null)
 export const useWallet = () => useContext(WalletCtx)
@@ -14,12 +20,12 @@ export function WalletProvider({ children }) {
   const providerRef = useRef(null)
 
   const hasWallet = !!eth()
-  const isSepolia = chainId === SEPOLIA_CHAIN_ID
+  const isTargetChain = chainId === TARGET_CHAIN_ID
 
-  // A read-only provider for public data before (or without) a wallet connection.
+  // Read-only provider for public data before (or without) a wallet connection.
   const readProvider = useMemo(() => {
     if (eth()) return new BrowserProvider(eth())
-    if (PUBLIC_RPC_URL) return new JsonRpcProvider(PUBLIC_RPC_URL, SEPOLIA_CHAIN_ID)
+    if (PUBLIC_RPC_URL) return new JsonRpcProvider(PUBLIC_RPC_URL, TARGET_CHAIN_ID)
     return null
   }, [])
 
@@ -64,15 +70,15 @@ export function WalletProvider({ children }) {
     }
   }, [refresh])
 
-  const switchToSepolia = useCallback(async () => {
+  const switchChain = useCallback(async () => {
     const e = eth()
     if (!e) return
     try {
-      await e.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: SEPOLIA_CHAIN_HEX }] })
+      await e.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: TARGET_CHAIN_HEX }] })
     } catch (err) {
       // 4902 = chain not added yet.
       if (err?.code === 4902) {
-        await e.request({ method: 'wallet_addEthereumChain', params: [SEPOLIA_PARAMS] })
+        await e.request({ method: 'wallet_addEthereumChain', params: [TARGET_CHAIN_PARAMS] })
       } else {
         throw err
       }
@@ -93,13 +99,14 @@ export function WalletProvider({ children }) {
       chainId,
       connecting,
       hasWallet,
-      isSepolia,
+      isTargetChain,
+      networkName: TARGET_CHAIN_NAME,
       readProvider,
       connect,
-      switchToSepolia,
+      switchChain,
       getSigner,
     }),
-    [account, chainId, connecting, hasWallet, isSepolia, readProvider, connect, switchToSepolia, getSigner],
+    [account, chainId, connecting, hasWallet, isTargetChain, readProvider, connect, switchChain, getSigner],
   )
 
   return <WalletCtx.Provider value={value}>{children}</WalletCtx.Provider>

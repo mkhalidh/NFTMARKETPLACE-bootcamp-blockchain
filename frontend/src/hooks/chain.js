@@ -84,12 +84,13 @@ export function useProject(id) {
       const [
         tokenName, tokenSymbol, tokenDecimals, totalSupply, tokenOwner,
         nftName, nftSymbol, minted,
-        priceRaw, priceTokens, rate, available, totalMeta, inventory, usdcAddr, ownsNft,
+        priceRaw, priceTokens, rate, available, totalMeta, inventory, usdcAddr, ownsNft, saleOwner,
       ] = await Promise.all([
         token.name(), token.symbol(), token.decimals(), token.totalSupply(), token.owner(),
         nft.name(), nft.symbol(), nft.totalMinted(),
         sale.nftPrice(), sale.nftPriceTokens(), sale.khcPerUsdc(),
         sale.availableMetadata(), sale.totalMetadata(), sale.khcInventory(), sale.usdc(), sale.ownsNFTContract(),
+        sale.owner(),
       ])
 
       let balances = null
@@ -122,7 +123,10 @@ export function useProject(id) {
           nftName, nftSymbol, minted: Number(minted),
           priceRaw, priceTokens, rate,
           available: Number(available), totalMeta: Number(totalMeta), inventory, usdcAddr, ownsNft,
-          isAdmin: account && account.toLowerCase() === p.creator.toLowerCase(),
+          saleOwner,
+          // Admin controls show ONLY when the connected wallet IS the sale contract's
+          // actual on-chain owner() — not just the registry creator (requirement #2).
+          isAdmin: !!account && account.toLowerCase() === saleOwner.toLowerCase(),
           balances,
         },
       })

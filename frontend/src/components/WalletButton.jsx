@@ -4,7 +4,7 @@ import { shortAddress } from '../lib/format'
 import { Wallet, AlertTriangle } from 'lucide-react'
 
 export default function WalletButton({ size = 'sm' }) {
-  const { account, hasWallet, isSepolia, connecting, connect, switchToSepolia } = useWallet()
+  const { account, hasWallet, isTargetChain, networkName, connecting, connect, switchChain } = useWallet()
 
   if (!account) {
     return (
@@ -15,11 +15,11 @@ export default function WalletButton({ size = 'sm' }) {
     )
   }
 
-  if (!isSepolia) {
+  if (!isTargetChain) {
     return (
-      <Button size={size} variant="danger" onClick={switchToSepolia}>
+      <Button size={size} variant="danger" onClick={switchChain}>
         <AlertTriangle className="h-4 w-4" strokeWidth={2} />
-        Switch to Sepolia
+        Switch to {networkName}
       </Button>
     )
   }

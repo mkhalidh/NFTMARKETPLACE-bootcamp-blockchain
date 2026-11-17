@@ -107,6 +107,9 @@ Dono `ReentrancyGuard` + CEI; fail → full revert; no free-mint/admin-bypass; U
 
 ## 📦 Other
 
+### `script/DeployLocal.s.sol`  🟢 *local Anvil deploy*
+**Abstract:** Local-dev deploy (chain 31337): MockUSDC + NFTFactory + Khalid project (createProject, creator = Anvil account[0]), inventory + metadata setup, aur account[1..3] ko 10,000 MockUSDC mint. `deployments/local.json` likhta hai. Contracts/tests unchanged. Detail: [[phase-6-local-anvil]].
+
 ### `script/Deploy.s.sol`  🟡 *ready (not broadcast)*
 **Abstract:** Foundry deploy script (factory-based). Ek sequence me: **NFTFactory deploy** → `createProject(Khalid params, verified USDC)` → creator (= deployer) **10,000 KHC inventory deposit** → **2 approved IPFS URIs register** → addresses console + `deployments/sepolia.json` (NFTFactory + creator + 3 contracts) me likhta hai. Dry-run se review, phir `--broadcast --verify`. Compiles clean; abhi tak broadcast nahi hua.
 

@@ -31,6 +31,7 @@ export const NFT_ABI = [
 ]
 
 export const TOKEN_TO_NFT_ABI = [
+  'function owner() view returns (address)',
   'function khc() view returns (address)',
   'function nft() view returns (address)',
   'function usdc() view returns (address)',

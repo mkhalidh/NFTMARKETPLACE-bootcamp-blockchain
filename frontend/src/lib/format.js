@@ -23,7 +23,7 @@ export function formatAmount(raw, decimals = 18, maxFrac = 4) {
 export function readableError(err) {
   const code = err?.code
   if (code === 'ACTION_REJECTED' || code === 4001) return 'You rejected the request in your wallet.'
-  if (code === 'INSUFFICIENT_FUNDS') return 'Not enough Sepolia ETH to cover gas.'
+  if (code === 'INSUFFICIENT_FUNDS') return 'Not enough ETH to cover gas.'
   const reason = err?.reason || err?.shortMessage || err?.info?.error?.message || err?.message || ''
   if (/insufficient allowance/i.test(reason)) return 'Allowance too low — approve the amount first.'
   if (/insufficient balance/i.test(reason)) return 'Your balance is too low for this amount.'

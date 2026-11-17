@@ -31,7 +31,7 @@ export default function Explore() {
         <div>
           <h1 className="text-title font-semibold text-fg">Explore projects</h1>
           <p className="mt-2.5 text-[15px] text-fg-dim">
-            Every project deployed through the factory, read live from Sepolia.
+            Every project deployed through the factory, read live from the chain.
           </p>
         </div>
         {!loading && !notConfigured && !error && (

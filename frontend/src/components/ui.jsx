@@ -75,17 +75,22 @@ export function AddressChip({ address, label, className = '' }) {
       /* clipboard blocked — the Etherscan link still works */
     }
   }
+  const href = explorerAddress(address)
   return (
     <span className={`inline-flex items-center gap-1.5 ${className}`}>
       {label && <span className="label">{label}</span>}
-      <a
-        href={explorerAddress(address)}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="font-mono text-[12px] text-fg-dim underline-offset-2 transition-colors hover:text-fg hover:underline"
-      >
-        {shortAddress(address)}
-      </a>
+      {href ? (
+        <a
+          href={href}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-mono text-[12px] text-fg-dim underline-offset-2 transition-colors hover:text-fg hover:underline"
+        >
+          {shortAddress(address)}
+        </a>
+      ) : (
+        <span className="font-mono text-[12px] text-fg-dim">{shortAddress(address)}</span>
+      )}
       <button onClick={copy} aria-label="Copy address" className="text-fg-faint transition-colors hover:text-molten">
         {copied ? <Check className="h-3.5 w-3.5 text-confirmed" /> : <Copy className="h-3.5 w-3.5" />}
       </button>
