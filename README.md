@@ -36,8 +36,8 @@ See [`docs/phase-0-setup.md`](docs/phase-0-setup.md) for full environment + arch
 | Phase | Deliverable | Status |
 |-------|-------------|--------|
 | 0 | Environment & architecture, Foundry setup | ✅ **Complete** |
-| 1 | `KhalidToken.sol` (ERC20) + tests | ⏳ Awaiting approval |
-| 2 | `KhalidNFT.sol` (ERC721) + tests | ⬜ Not started |
+| 1 | `KhalidToken.sol` (ERC20) + tests | ✅ **Complete** (14/14 tests pass) |
+| 2 | `KhalidNFT.sol` (ERC721) + tests | ⏳ Awaiting approval |
 | 3 | `TokenToNFT.sol` (5 KHC → 1 NFT) + ownership transfer + tests | ⬜ Not started |
 | 4 | USDC → KHC purchase + treasury + tests | ⬜ Not started |
 | 5 | Deploy to Sepolia + Etherscan verify | ⬜ Not started |
