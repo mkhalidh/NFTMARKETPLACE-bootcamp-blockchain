@@ -10,6 +10,7 @@ import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {IERC20Errors} from "@openzeppelin/contracts/interfaces/draft-IERC6093.sol";
 import {IERC721Receiver} from "@openzeppelin/contracts/token/ERC721/IERC721Receiver.sol";
+import {MockUSDC} from "./mocks/MockUSDC.sol";
 
 // -----------------------------------------------------------------------------
 // Malicious contract: buyNFT() ke beech (onERC721Received callback par) dobara
@@ -42,6 +43,7 @@ contract TokenToNFTTest is Test {
     KhalidToken internal khc;
     KhalidNFT internal nft;
     TokenToNFT internal t2n;
+    MockUSDC internal usdc;
 
     address internal admin = makeAddr("admin"); // Account 1
     address internal ali = makeAddr("ali"); // Account 2
@@ -59,7 +61,8 @@ contract TokenToNFTTest is Test {
         // 1. Deploy teenon contracts (admin owner).
         khc = new KhalidToken(admin);
         nft = new KhalidNFT(admin);
-        t2n = new TokenToNFT(admin, address(khc), address(nft));
+        usdc = new MockUSDC();
+        t2n = new TokenToNFT(admin, address(khc), address(nft), address(usdc));
 
         vm.startPrank(admin);
         // 2. NFT ownership TokenToNFT ko transfer (Phase 5 ka key step — yahan test ke liye).
@@ -94,7 +97,12 @@ contract TokenToNFTTest is Test {
 
     function test_ConstructorRejectsZeroAddress() public {
         vm.expectRevert(TokenToNFT.ZeroAddress.selector);
-        new TokenToNFT(admin, address(0), address(nft));
+        new TokenToNFT(admin, address(0), address(nft), address(usdc));
+    }
+
+    function test_ConstructorRejectsZeroUSDC() public {
+        vm.expectRevert(TokenToNFT.ZeroAddress.selector);
+        new TokenToNFT(admin, address(khc), address(nft), address(0));
     }
 
     function test_OwnsNFTContract_AfterTransfer() public view {
@@ -231,7 +239,7 @@ contract TokenToNFTTest is Test {
 
     function test_BuyNFT_RevertsIfContractNotNFTOwner_AndPaymentRolledBack() public {
         // Ek naya TokenToNFT jo NFT ka owner NAHI hai.
-        TokenToNFT t2nBad = new TokenToNFT(admin, address(khc), address(nft));
+        TokenToNFT t2nBad = new TokenToNFT(admin, address(khc), address(nft), address(usdc));
         vm.startPrank(admin);
         string[] memory uris = new string[](1);
         uris[0] = URI_1;
@@ -336,5 +344,194 @@ contract TokenToNFTTest is Test {
             assertEq(nft.ownerOf(id), buyer);
         }
         assertEq(t2n.purchasedCount(), count);
+    }
+
+    // =====================================================================
+    //  PHASE 4 — USDC → KHC purchase
+    // =====================================================================
+
+    uint256 internal constant USDC_1 = 1_000_000; // 1 USDC (6 decimals)
+
+    // Helper: admin KHC inventory deposit kare contract me.
+    function _depositInventory(uint256 khcAmount) internal {
+        vm.startPrank(admin);
+        khc.approve(address(t2n), khcAmount);
+        t2n.depositKHCInventory(khcAmount);
+        vm.stopPrank();
+    }
+
+    // Helper: buyer ko USDC do + approve karwao.
+    function _fundUsdc(address user, uint256 usdcAmount) internal {
+        usdc.mint(user, usdcAmount);
+        vm.prank(user);
+        usdc.approve(address(t2n), usdcAmount);
+    }
+
+    function test_USDC_InitialRateAndConfig() public view {
+        assertEq(t2n.INITIAL_KHC_PER_USDC(), 10);
+        assertEq(t2n.khcPerUsdc(), 10);
+        assertEq(address(t2n.usdc()), address(usdc));
+        assertEq(usdc.decimals(), 6); // confirm 6, not 18
+    }
+
+    function test_USDC_QuoteHandlesDecimals() public view {
+        assertEq(t2n.quoteKHCForUSDC(USDC_1), 10 * ONE); // 1 USDC → 10 KHC
+        assertEq(t2n.quoteKHCForUSDC(5 * USDC_1), 50 * ONE); // 5 USDC → 50 KHC
+        assertEq(t2n.quoteKHCForUSDC(2_500_000), 25 * ONE); // 2.5 USDC → 25 KHC
+        assertEq(t2n.quoteKHCForUSDC(1), 10 * 1e12); // smallest unit, non-zero
+    }
+
+    function test_USDC_BuySuccess() public {
+        _depositInventory(1000 * ONE);
+        _fundUsdc(ali, 10 * USDC_1);
+
+        uint256 aliKhcBefore = khc.balanceOf(ali);
+        uint256 invBefore = t2n.khcInventory();
+
+        vm.prank(ali);
+        uint256 got = t2n.buyTokensWithUSDC(USDC_1); // 1 USDC
+
+        assertEq(got, 10 * ONE);
+        assertEq(khc.balanceOf(ali), aliKhcBefore + 10 * ONE); // +10 KHC
+        assertEq(usdc.balanceOf(ali), 9 * USDC_1); // 10 - 1 USDC
+        assertEq(t2n.usdcCollected(), USDC_1); // treasury me 1 USDC
+        assertEq(t2n.khcInventory(), invBefore - 10 * ONE); // inventory -10 KHC
+    }
+
+    function test_USDC_FractionalAmount() public {
+        _depositInventory(1000 * ONE);
+        _fundUsdc(ali, 10 * USDC_1);
+
+        vm.prank(ali);
+        uint256 got = t2n.buyTokensWithUSDC(2_500_000); // 2.5 USDC
+        assertEq(got, 25 * ONE); // 25 KHC
+    }
+
+    function test_USDC_ZeroAmountReverts() public {
+        _depositInventory(1000 * ONE);
+        vm.prank(ali);
+        vm.expectRevert(TokenToNFT.ZeroAmount.selector);
+        t2n.buyTokensWithUSDC(0);
+    }
+
+    function test_USDC_InsufficientInventoryReverts_NoUSDCTaken() public {
+        _depositInventory(5 * ONE); // sirf 5 KHC inventory
+        _fundUsdc(ali, 10 * USDC_1);
+
+        // 1 USDC = 10 KHC chahiye, par inventory sirf 5 KHC.
+        vm.prank(ali);
+        vm.expectRevert(
+            abi.encodeWithSelector(TokenToNFT.InsufficientInventory.selector, 5 * ONE, 10 * ONE)
+        );
+        t2n.buyTokensWithUSDC(USDC_1);
+
+        assertEq(usdc.balanceOf(ali), 10 * USDC_1); // USDC nahi gaya (atomic)
+    }
+
+    function test_USDC_InsufficientAllowanceReverts() public {
+        _depositInventory(1000 * ONE);
+        usdc.mint(ali, 10 * USDC_1); // USDC diya par approve NAHI
+
+        vm.prank(ali);
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                IERC20Errors.ERC20InsufficientAllowance.selector, address(t2n), 0, USDC_1
+            )
+        );
+        t2n.buyTokensWithUSDC(USDC_1);
+    }
+
+    function test_USDC_InsufficientBalanceReverts() public {
+        _depositInventory(1000 * ONE);
+        // approve to 1 USDC par balance 0.
+        vm.prank(ali);
+        usdc.approve(address(t2n), USDC_1);
+
+        vm.prank(ali);
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                IERC20Errors.ERC20InsufficientBalance.selector, ali, 0, USDC_1
+            )
+        );
+        t2n.buyTokensWithUSDC(USDC_1);
+    }
+
+    function test_USDC_SetRateChangesQuoteAndPurchase() public {
+        vm.prank(admin);
+        t2n.setRate(20); // ab 1 USDC = 20 KHC
+        assertEq(t2n.khcPerUsdc(), 20);
+        assertEq(t2n.quoteKHCForUSDC(USDC_1), 20 * ONE);
+
+        _depositInventory(1000 * ONE);
+        _fundUsdc(ali, USDC_1);
+        vm.prank(ali);
+        uint256 got = t2n.buyTokensWithUSDC(USDC_1);
+        assertEq(got, 20 * ONE);
+    }
+
+    function test_USDC_NonOwnerCannotSetRate() public {
+        vm.prank(ali);
+        vm.expectRevert(
+            abi.encodeWithSelector(Ownable.OwnableUnauthorizedAccount.selector, ali)
+        );
+        t2n.setRate(99);
+    }
+
+    function test_USDC_SetRateZeroReverts() public {
+        vm.prank(admin);
+        vm.expectRevert(TokenToNFT.InvalidRate.selector);
+        t2n.setRate(0);
+    }
+
+    function test_USDC_NonOwnerCannotDepositInventory() public {
+        vm.prank(ali);
+        vm.expectRevert(
+            abi.encodeWithSelector(Ownable.OwnableUnauthorizedAccount.selector, ali)
+        );
+        t2n.depositKHCInventory(100 * ONE);
+    }
+
+    function test_USDC_WithdrawUSDC_OwnerOnly() public {
+        _depositInventory(1000 * ONE);
+        _fundUsdc(ali, USDC_1);
+        vm.prank(ali);
+        t2n.buyTokensWithUSDC(USDC_1); // treasury me 1 USDC
+
+        uint256 adminBefore = usdc.balanceOf(admin);
+        vm.prank(admin);
+        t2n.withdrawUSDC(admin, USDC_1);
+
+        assertEq(usdc.balanceOf(admin), adminBefore + USDC_1);
+        assertEq(t2n.usdcCollected(), 0);
+    }
+
+    function test_USDC_NonOwnerCannotWithdrawUSDC() public {
+        vm.prank(ali);
+        vm.expectRevert(
+            abi.encodeWithSelector(Ownable.OwnableUnauthorizedAccount.selector, ali)
+        );
+        t2n.withdrawUSDC(ali, USDC_1);
+    }
+
+    // Full flow: USDC → KHC → NFT (dono workflows alag, phir bhi mil kar chalte hain).
+    function test_USDC_ThenNFT_FullFlow() public {
+        _depositInventory(1000 * ONE);
+
+        address sara = makeAddr("sara"); // fresh buyer, 0 KHC
+        _fundUsdc(sara, USDC_1);
+
+        // Step 1: 1 USDC → 10 KHC
+        vm.prank(sara);
+        t2n.buyTokensWithUSDC(USDC_1);
+        assertEq(khc.balanceOf(sara), 10 * ONE);
+
+        // Step 2: 5 KHC approve → buyNFT
+        vm.prank(sara);
+        khc.approve(address(t2n), 5 * ONE);
+        vm.prank(sara);
+        uint256 id = t2n.buyNFT();
+
+        assertEq(nft.ownerOf(id), sara); // NFT mil gaya
+        assertEq(khc.balanceOf(sara), 5 * ONE); // 10 - 5 KHC
     }
 }
