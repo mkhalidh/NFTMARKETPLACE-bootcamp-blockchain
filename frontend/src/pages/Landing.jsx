@@ -51,7 +51,7 @@ export default function Landing() {
         </h1>
         <p data-rise className="mt-7 max-w-[46ch] text-[18px] leading-relaxed text-fg-dim">
           One form. Three wired contracts — a token, an NFT collection, and the sale that mints it.
-          Deployed on Sepolia and owned by you.
+          Deployed on-chain and owned by you.
         </p>
         <div data-rise className="mt-10 flex flex-wrap items-center gap-3">
           <Button as={Link} to="/create" size="lg">

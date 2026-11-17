@@ -3,6 +3,7 @@ import { Wallet, Unplug, Inbox, TriangleAlert, Settings2 } from 'lucide-react'
 import { Button } from './ui'
 import WalletButton from './WalletButton'
 import { useWallet } from '../lib/wallet'
+import { TARGET_CHAIN_NAME } from '../config/contracts'
 
 function Shell({ icon: Icon, title, children, action }) {
   return (
@@ -40,7 +41,7 @@ export function ErrorState({ message, onRetry }) {
       title="Couldn't read the chain"
       action={onRetry && <Button variant="secondary" onClick={onRetry}>Try again</Button>}
     >
-      {message || 'The request to Sepolia failed. Check your connection and retry.'}
+      {message || 'The request to the chain failed. Check your connection and retry.'}
     </Shell>
   )
 }
@@ -48,26 +49,25 @@ export function ErrorState({ message, onRetry }) {
 export function NotConfigured() {
   return (
     <Shell icon={Settings2} title="Factory address not set">
-      This build has no <span className="font-mono text-fg">VITE_FACTORY_ADDRESS</span> yet. Deploy the contracts to
-      Sepolia (Phase 5), then add the factory address from{' '}
-      <span className="font-mono text-fg">deployments/sepolia.json</span> to the frontend's{' '}
+      This build has no <span className="font-mono text-fg">VITE_FACTORY_ADDRESS</span> yet. Deploy the contracts
+      (local Anvil or Sepolia), then add the factory address from the deployment output to the frontend's{' '}
       <span className="font-mono text-fg">.env</span>.
     </Shell>
   )
 }
 
 export function ConnectGate({ title = 'Connect your wallet', children }) {
-  const { account, isSepolia } = useWallet()
-  if (account && isSepolia) return null
+  const { account, isTargetChain, networkName } = useWallet()
+  if (account && isTargetChain) return null
   return (
     <Shell
       icon={account ? Unplug : Wallet}
-      title={account && !isSepolia ? 'Wrong network' : title}
+      title={account && !isTargetChain ? 'Wrong network' : title}
       action={<WalletButton size="md" />}
     >
-      {account && !isSepolia
-        ? 'This app runs on the Sepolia testnet. Switch networks to continue.'
-        : children || 'Connect MetaMask on Sepolia to read balances and transact.'}
+      {account && !isTargetChain
+        ? `This app runs on ${networkName}. Switch networks to continue.`
+        : children || `Connect MetaMask on ${networkName} to read balances and transact.`}
     </Shell>
   )
 }
@@ -77,7 +77,7 @@ export function Footer() {
     <footer className="mt-24 border-t border-hair/70">
       <div className="mx-auto flex max-w-6xl flex-col gap-2 px-5 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-8">
         <p className="font-mono text-[11px] tracking-[0.1em] text-fg-faint">
-          NFT·FOUNDRY — SEPOLIA TESTNET · NO REAL VALUE
+          NFT·FOUNDRY — {TARGET_CHAIN_NAME.toUpperCase()} · NO REAL VALUE
         </p>
         <p className="text-[12px] text-fg-faint">
           Contracts: ERC-20 · ERC-721 · TokenToNFT · NFTFactory

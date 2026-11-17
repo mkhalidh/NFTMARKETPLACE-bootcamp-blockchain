@@ -36,7 +36,7 @@ function validate(f) {
 
 export default function CreateProject() {
   const navigate = useNavigate()
-  const { account, isSepolia, getSigner } = useWallet()
+  const { account, isTargetChain, networkName, getSigner } = useWallet()
   const toast = useToast()
   const [f, setF] = useState(EMPTY)
   const [touched, setTouched] = useState(false)
@@ -50,7 +50,7 @@ export default function CreateProject() {
   async function submit(e) {
     e.preventDefault()
     setTouched(true)
-    if (!valid || !account || !isSepolia) return
+    if (!valid || !account || !isTargetChain) return
     setSubmitting(true)
     try {
       const receipt = await runTx(
@@ -108,7 +108,7 @@ export default function CreateProject() {
             </span>
             <h1 className="text-heading text-fg">Project deployed</h1>
             <p className="mt-2 text-[14px] text-fg-dim">
-              Three contracts are live on Sepolia and owned by you.
+              Three contracts are live on-chain and owned by you.
             </p>
             <div className="mt-6 space-y-2.5 text-left">
               <AddrLine label="Token" a={result.token} />
@@ -180,14 +180,14 @@ export default function CreateProject() {
                 <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-molten" strokeWidth={2} />
                 <p className="text-[13.5px] leading-relaxed text-fg-dim">
                   The form is live, but deploying is disabled until the factory address is set in this
-                  build. Deploy the contracts to Sepolia (Phase 5), then add{' '}
+                  build. Deploy the contracts (local Anvil or Sepolia), then add{' '}
                   <span className="font-mono text-fg">VITE_FACTORY_ADDRESS</span> to the frontend{' '}
                   <span className="font-mono text-fg">.env</span>.
                 </p>
               </div>
-            ) : !account || !isSepolia ? (
+            ) : !account || !isTargetChain ? (
               <div className="plate flex flex-col items-start gap-3 bg-ink-800 p-5 sm:flex-row sm:items-center sm:justify-between">
-                <p className="text-[13.5px] text-fg-dim">Connect your wallet on Sepolia to deploy.</p>
+                <p className="text-[13.5px] text-fg-dim">Connect your wallet on {networkName} to deploy.</p>
                 <WalletButton size="md" />
               </div>
             ) : (

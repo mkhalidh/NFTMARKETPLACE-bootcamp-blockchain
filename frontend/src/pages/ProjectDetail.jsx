@@ -15,7 +15,7 @@ import { formatAmount, readableError } from '../lib/format'
 export default function ProjectDetail() {
   const { id } = useParams()
   const { loading, error, data, notConfigured, reload } = useProject(id)
-  const { account, isSepolia, getSigner } = useWallet()
+  const { account, isTargetChain, networkName, getSigner } = useWallet()
   const toast = useToast()
 
   const doTx = async (build, labels) => {
@@ -31,7 +31,7 @@ export default function ProjectDetail() {
   if (loading) return <Wrap><div className="flex justify-center py-28"><Spinner className="h-5 w-5" /></div></Wrap>
   if (error || !data) return <Wrap><ErrorState message={error} onRetry={reload} /></Wrap>
 
-  const canAct = account && isSepolia
+  const canAct = account && isTargetChain
   const soldOut = data.available === 0
 
   return (
@@ -76,7 +76,7 @@ export default function ProjectDetail() {
         <div className="plate mt-8 flex flex-col items-start gap-3 bg-ink-800 p-6 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 className="text-[16px] font-medium text-fg">Connect to buy</h2>
-            <p className="mt-1 text-[13.5px] text-fg-dim">Connect MetaMask on Sepolia to buy {data.tokenSymbol} and mint NFTs.</p>
+            <p className="mt-1 text-[13.5px] text-fg-dim">Connect MetaMask on {networkName} to buy {data.tokenSymbol} and mint NFTs.</p>
           </div>
           <WalletButton size="md" />
         </div>
