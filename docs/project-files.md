@@ -1,7 +1,7 @@
 # 📁 Project Files — Summary / Abstract Guide
 
 > **Maqsad:** Is file ko parh kar sirf ek nazar me samajh aa jaye ke project ki **har file kya karti hai** aur **ab tak kya hua hai** — bina code khole.
-> **Status:** Phase 0–4 ✅ (local tests **64/64 pass**) · **Sepolia deploy abhi NAHI hua** (Phase 5 me hoga).
+> **Status:** Phase 0–4 ✅ · Phase 5 deploy script ready (local tests **64/64 pass**) · **Sepolia deploy abhi NAHI hua** (script ready, aap `--broadcast` karenge).
 
 ---
 
@@ -84,6 +84,9 @@ Dono `ReentrancyGuard` + CEI; fail → full revert; no free-mint/admin-bypass; U
 ### `docs/phase-4-usdc-purchases.md`  🟢
 **Abstract:** Phase 4 ka poora record (Roman Urdu) — USDC→KHC workflow, **6 vs 18 decimals conversion math** (worked examples), rate/inventory/treasury functions, `buyTokensWithUSDC()` ka step-by-step, 16 USDC test cases, security + deployment note (MockUSDC vs verified Sepolia USDC).
 
+### `docs/phase-5-deployment.md`  🟢
+**Abstract:** Phase 5 ka poora record (Roman Urdu) — RPC/keystore/env/funding ka step-by-step VS Code setup, verified Circle USDC address, deploy script explanation, har command ka matlab/input/output, review checklist, deploy-ke-baad `cast` manual testing steps. (Deploy abhi pending — aap karenge.)
+
 ### `docs/project-files.md`  ← *(ye file)*
 **Abstract:** Har file ka ek-nazar summary/abstract (jo aap abhi parh rahe ho).
 
@@ -91,8 +94,14 @@ Dono `ReentrancyGuard` + CEI; fail → full revert; no free-mint/admin-bypass; U
 
 ## 📦 Other
 
+### `script/Deploy.s.sol`  🟡 *ready (not broadcast)*
+**Abstract:** Foundry deploy script. Ek sequence me: KHC → NFT → TokenToNFT(verified USDC) deploy → `nft.transferOwnership(t2n)` → 10,000 KHC inventory deposit → 2 approved IPFS URIs register → addresses console + `deployments/sepolia.json` me likhta hai. Dry-run se review, phir `--broadcast --verify` se real deploy. Compiles clean; abhi tak broadcast nahi hua.
+
+### `deployments/sepolia.example.json`
+**Abstract:** Deployed-addresses JSON ka shape/template (admin, USDC, KHC, NFT, TokenToNFT). Real `deployments/sepolia.json` script `--broadcast` par khud likhta hai.
+
 ### `deployments/.gitkeep`
-**Abstract:** `deployments/` folder (abhi khali) ko git me zinda rakhne ke liye placeholder. Phase 5 me yahan deployed contract addresses ka JSON aayega.
+**Abstract:** `deployments/` folder ko git me zinda rakhne ke liye placeholder.
 
 ### `README.md`
 **Abstract:** Project ka main front page — overview, 3 contracts, tech stack, quick-start commands, aur **progress tracker** (konsa phase complete).

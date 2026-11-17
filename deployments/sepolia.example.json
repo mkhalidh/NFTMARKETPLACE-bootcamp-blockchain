@@ -1,0 +1,8 @@
+{
+  "_comment": "TEMPLATE/EXAMPLE only. The real deployments/sepolia.json is written automatically by script/Deploy.s.sol after a --broadcast deploy. Addresses below are placeholders.",
+  "admin": "0x0000000000000000000000000000000000000000",
+  "USDC": "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238",
+  "KhalidToken": "0x0000000000000000000000000000000000000000",
+  "KhalidNFT": "0x0000000000000000000000000000000000000000",
+  "TokenToNFT": "0x0000000000000000000000000000000000000000"
+}
