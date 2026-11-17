@@ -29,4 +29,7 @@ frontend/.env.*
 Thumbs.db
 .vscode/
 
+# ---- Tooling scratch ----
+.playwright-mcp/
+
 # NOTE: docs/ is intentionally NOT ignored — the phase docs are graded deliverables.

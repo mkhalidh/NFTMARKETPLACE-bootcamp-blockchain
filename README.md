@@ -5,8 +5,9 @@ then spend **exactly 5 KHC** to auto-mint **1 unique NFT**. Built as a universit
 assignment with professional, security-first practices.
 
 > ### 📍 Status at a glance
-> - **Phase 0–4 + Factory complete; deploy script ready** — 4 contracts built (incl. `NFTFactory`), **90/90 local tests pass**, `script/Deploy.s.sol` compiles.
-> - **🔴 NOT deployed to Sepolia yet.** The deploy script is ready but **not broadcast** — awaiting your `.env` (RPC, keystore, verified USDC) + review before `forge script --broadcast`. No contract address / tx hash exists yet.
+> - **Contracts (Phase 0–4 + Factory):** 4 contracts built, **90/90 local tests pass**, deploy script compiles.
+> - **Frontend (Phase 6):** "The Foundry" React DApp in [`frontend/`](frontend/) — builds clean, responsive, reads live from Sepolia once configured.
+> - **🔴 NOT deployed to Sepolia yet.** Deploy script ready but **not broadcast** — awaiting your `.env` (RPC, keystore, verified USDC). No contract address / tx hash / live URL exists yet.
 > - ✅ Verified Circle Sepolia USDC: `0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238`.
 > - Local Foundry tests need **no MetaMask / no RPC** — they run on a throwaway in-memory blockchain. See [`docs/phase-1-erc20.md`](docs/phase-1-erc20.md).
 
@@ -49,9 +50,9 @@ See [`docs/phase-0-setup.md`](docs/phase-0-setup.md) for full environment + arch
 | 4 | USDC → KHC purchase + treasury + tests | ✅ **Complete** (16/16 USDC tests pass) |
 | 5-Factory | `NFTFactory.sol` — dynamic multi-project deployment + tests | ✅ **Complete** (24/24 tests pass) |
 | 5 | Deploy to Sepolia + Etherscan verify | 🟡 **Script ready** (factory-based) — awaiting your `.env` + `--broadcast` |
-| 6 | React + Vite frontend DApp | ⬜ Not started |
-| 7 | Backend / IPFS helper (only if needed) | ⬜ Not started |
-| 8 | End-to-end multi-wallet testing | ⬜ Not started |
+| 6 | React + Vite frontend DApp ("The Foundry") | ✅ **Complete** (builds clean, responsive) |
+| 7 | IPFS / metadata (no backend needed) | ✅ **Complete** (documented) |
+| 8 | End-to-end testing + Vercel deploy | 🟡 **Procedure ready** — awaiting Sepolia deploy |
 
 ## Documentation (Roman Urdu + English terms)
 
@@ -66,6 +67,9 @@ Beginner-friendly docs in [`docs/`](docs/):
 | [`docs/phase-4-usdc-purchases.md`](docs/phase-4-usdc-purchases.md) | USDC → KHC — decimals math, rate, inventory, treasury, tests |
 | [`docs/phase-5-factory.md`](docs/phase-5-factory.md) | NFTFactory — dynamic deployment, msg.sender/ownership, multi-project, tests |
 | [`docs/phase-5-deployment.md`](docs/phase-5-deployment.md) | Sepolia deploy — RPC/keystore setup, deploy script, cast testing |
+| [`docs/phase-6-frontend.md`](docs/phase-6-frontend.md) | React frontend — design direction, pages, wallet, Vercel |
+| [`docs/phase-7-backend.md`](docs/phase-7-backend.md) | IPFS/Pinata metadata, on-chain vs off-chain, no-backend rationale |
+| [`docs/phase-8-final-testing.md`](docs/phase-8-final-testing.md) | End-to-end test scenario + deploy checklist |
 | [`docs/project-files.md`](docs/project-files.md) | **Har file ka ek-nazar summary/abstract** |
 
 ## Security highlights
