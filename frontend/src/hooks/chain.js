@@ -118,7 +118,12 @@ export function useProject(id) {
         loading: false,
         error: null,
         data: {
-          id, ...p,
+          id,
+          // ethers v6 Result spreads poorly — copy the named address fields explicitly.
+          creator: p.creator,
+          token: p.token,
+          nft: p.nft,
+          tokenToNFT: p.tokenToNFT,
           tokenName, tokenSymbol, tokenDecimals: Number(tokenDecimals), totalSupply, tokenOwner,
           nftName, nftSymbol, minted: Number(minted),
           priceRaw, priceTokens, rate,
