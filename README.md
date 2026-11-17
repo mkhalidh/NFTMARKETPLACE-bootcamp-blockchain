@@ -69,6 +69,7 @@ Beginner-friendly docs in [`docs/`](docs/):
 | [`docs/phase-5-deployment.md`](docs/phase-5-deployment.md) | Sepolia deploy — RPC/keystore setup, deploy script, cast testing |
 | [`docs/phase-6-frontend.md`](docs/phase-6-frontend.md) | React frontend — design direction, pages, wallet, Vercel |
 | [`docs/phase-6-local-anvil.md`](docs/phase-6-local-anvil.md) | Local dev — Anvil + MockUSDC, dynamic ownership, test workflow |
+| [`docs/local-ui-test-cases.md`](docs/local-ui-test-cases.md) | Manual UI test cases (16) — steps, inputs, expected outputs |
 | [`docs/phase-7-backend.md`](docs/phase-7-backend.md) | IPFS/Pinata metadata, on-chain vs off-chain, no-backend rationale |
 | [`docs/phase-8-final-testing.md`](docs/phase-8-final-testing.md) | End-to-end test scenario + deploy checklist |
 | [`docs/project-files.md`](docs/project-files.md) | **Har file ka ek-nazar summary/abstract** |
