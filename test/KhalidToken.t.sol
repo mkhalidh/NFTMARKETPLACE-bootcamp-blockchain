@@ -22,7 +22,7 @@ contract KhalidTokenTest is Test {
 
     // setUp() runs before EVERY test. Fresh contract each time (clean state).
     function setUp() public {
-        token = new KhalidToken(admin);
+        token = new KhalidToken(admin, "Khalid Token", "KHC", 1_000_000 ether);
     }
 
     // ---------------------------------------------------------------------

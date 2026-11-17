@@ -25,7 +25,7 @@ contract KhalidNFTTest is Test {
     event NFTMinted(address indexed to, uint256 indexed tokenId, string uri);
 
     function setUp() public {
-        nft = new KhalidNFT(admin);
+        nft = new KhalidNFT(admin, "Khalid NFT", "KNFT");
     }
 
     // ---------------------------------------------------------------------

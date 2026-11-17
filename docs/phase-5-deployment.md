@@ -83,16 +83,18 @@ git check-ignore .env        # output ".env" = safe (git ignore kar raha)
 
 ## 3. Deployment script samajh lo — `script/Deploy.s.sol`
 
+> **UPDATE (Factory):** Deploy ab **NFTFactory ke through** hota hai. Factory + ownership ki tafseel: [`phase-5-factory.md`](phase-5-factory.md).
+
 Ek hi script sab karta hai (sahi tarteeb):
 
 | Step | Kya | Kyun |
 |------|-----|------|
-| 1 | `new KhalidToken(admin)` | KHC deploy, admin ko 1,000,000 KHC |
-| 2 | `new KhalidNFT(admin)` | NFT deploy (abhi owner = admin) |
-| 3 | `new TokenToNFT(admin, khc, nft, usdc)` | Payment engine (verified USDC `.env` se) |
-| 4 | `nft.transferOwnership(t2n)` | **Ownership transfer** — ab sirf TokenToNFT mint karega |
-| 5 | `khc.approve(t2n, 10,000e18)` + `depositKHCInventory(10,000e18)` | USDC buyers ke liye 10,000 KHC inventory |
-| 6 | `addMetadataURIs([uri1, uri2])` | Approved IPFS metadata register |
+| 1 | `new NFTFactory()` | Factory deploy |
+| 2 | `factory.createProject(Khalid params, verified USDC)` | Ek call me KHC + NFT + TokenToNFT deploy + connect + NFT ownership → TokenToNFT. token/t2n owner = deployer (creator). |
+| 3 | `token.approve(t2n, 10,000e18)` + `depositKHCInventory(10,000e18)` | Creator (deployer) USDC buyers ke liye 10,000 KHC inventory supply |
+| 4 | `addMetadataURIs([uri1, uri2])` | Creator approved IPFS metadata register |
+
+> **Kyun inventory/metadata alag steps?** Factory ke paas KHC nahi hoti (poori supply creator ko), aur ye dono `onlyOwner` (owner = creator) hain. Isliye creator (= deployer, jo script chalata) ye khud karta hai — factory nahi.
 
 Deploy ke baad script **addresses console par print** karta hai aur **`deployments/sepolia.json`** likhta hai.
 
@@ -138,6 +140,7 @@ Deploy hone par ye table bharein (console/`sepolia.json`/Etherscan se):
 
 | Contract | Address | Deploy Tx Hash | Etherscan |
 |----------|---------|----------------|-----------|
+| NFTFactory | `0x...` | `0x...` | https://sepolia.etherscan.io/address/0x... |
 | KhalidToken (KHC) | `0x...` | `0x...` | https://sepolia.etherscan.io/address/0x... |
 | KhalidNFT (KNFT) | `0x...` | `0x...` | https://sepolia.etherscan.io/address/0x... |
 | TokenToNFT | `0x...` | `0x...` | https://sepolia.etherscan.io/address/0x... |
