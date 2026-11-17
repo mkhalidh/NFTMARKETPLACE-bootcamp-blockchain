@@ -147,6 +147,41 @@ export function useProject(id) {
   return { ...state, reload: load }
 }
 
+// Project ids whose on-chain owner() == connected account (i.e. you can admin them).
+// Uses the live sale.owner() so transferred ownership is reflected (not just registry creator).
+export function useOwnedProjectIds() {
+  const { readProvider, account } = useWallet()
+  const [state, setState] = useState({ loading: true, ids: [], error: null })
+
+  const load = useCallback(async () => {
+    if (!IS_CONFIGURED || !readProvider || !account) {
+      return setState({ loading: false, ids: [], error: null })
+    }
+    setState((s) => ({ ...s, loading: true, error: null }))
+    try {
+      const factory = readContract(readProvider, FACTORY_ADDRESS, FACTORY_ABI)
+      const count = Number(await factory.projectCount())
+      const raw = await Promise.all(Array.from({ length: count }, (_, i) => factory.getProject(i)))
+      const owners = await Promise.all(
+        raw.map((p) => readContract(readProvider, p.tokenToNFT, TOKEN_TO_NFT_ABI).owner()),
+      )
+      const ids = []
+      owners.forEach((o, i) => {
+        if (o.toLowerCase() === account.toLowerCase()) ids.push(i)
+      })
+      setState({ loading: false, ids, error: null })
+    } catch (e) {
+      setState({ loading: false, ids: [], error: e?.shortMessage || e?.message || 'Failed to read' })
+    }
+  }, [readProvider, account])
+
+  useEffect(() => {
+    load()
+  }, [load])
+
+  return { ...state, reload: load }
+}
+
 // Helper: run a write tx with toast lifecycle. Returns the receipt or throws.
 export async function runTx(getSigner, build, toast, labels) {
   const id = toast.push({ status: 'pending', title: labels.pending, message: 'Confirm in your wallet…' })

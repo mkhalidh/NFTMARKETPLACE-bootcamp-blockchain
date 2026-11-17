@@ -4,6 +4,7 @@ import WalletButton from './WalletButton'
 const links = [
   { to: '/explore', label: 'Explore' },
   { to: '/create', label: 'Create' },
+  { to: '/admin', label: 'Admin' },
 ]
 
 export default function Nav() {

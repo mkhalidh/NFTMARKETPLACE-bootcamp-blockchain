@@ -9,6 +9,7 @@ const Landing = lazy(() => import('./pages/Landing'))
 const Explore = lazy(() => import('./pages/Explore'))
 const CreateProject = lazy(() => import('./pages/CreateProject'))
 const ProjectDetail = lazy(() => import('./pages/ProjectDetail'))
+const AdminDashboard = lazy(() => import('./pages/AdminDashboard'))
 const NotFound = lazy(() => import('./pages/NotFound'))
 
 function PageFallback() {
@@ -36,6 +37,7 @@ export default function App() {
             <Route path="/explore" element={<Explore />} />
             <Route path="/create" element={<CreateProject />} />
             <Route path="/project/:id" element={<ProjectDetail />} />
+            <Route path="/admin" element={<AdminDashboard />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>
