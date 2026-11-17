@@ -1,0 +1,32 @@
+# ---- Foundry compiler artifacts ----
+cache/
+out/
+
+# ---- Commonly ignored directories ----
+.logs/
+.ignore/
+
+# ---- Foundry broadcast logs (keep real deploy records, drop local/dry-run) ----
+!/broadcast
+/broadcast/*/31337/
+/broadcast/**/dry-run/
+
+# ---- Secrets (NEVER commit) ----
+.env
+.env.*
+!.env.example
+
+# ---- Node / frontend (added in Phase 6) ----
+node_modules/
+frontend/node_modules/
+frontend/dist/
+frontend/.env
+frontend/.env.*
+!frontend/.env.example
+
+# ---- Editor / OS junk ----
+.DS_Store
+Thumbs.db
+.vscode/
+
+# NOTE: docs/ is intentionally NOT ignored — the phase docs are graded deliverables.
