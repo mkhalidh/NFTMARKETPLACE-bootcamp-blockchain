@@ -5,7 +5,7 @@ then spend **exactly 5 KHC** to auto-mint **1 unique NFT**. Built as a universit
 assignment with professional, security-first practices.
 
 > ### 📍 Status at a glance
-> - **Phase 0, 1 & 2 complete** — `KhalidToken.sol` + `KhalidNFT.sol` built, compile clean, **30/30 local tests pass**.
+> - **Phase 0–3 complete** — all three contracts (`KhalidToken`, `KhalidNFT`, `TokenToNFT`) built, compile clean, **48/48 local tests pass**.
 > - **🔴 NOT deployed to Sepolia yet.** No contract address / tx hash exists — contracts are only compiled and tested on Foundry's local EVM. All three deploy together in **Phase 5**.
 > - Local Foundry tests need **no MetaMask / no RPC** — they run on a throwaway in-memory blockchain. See [`docs/phase-1-erc20.md`](docs/phase-1-erc20.md).
 
@@ -43,8 +43,8 @@ See [`docs/phase-0-setup.md`](docs/phase-0-setup.md) for full environment + arch
 | 0 | Environment & architecture, Foundry setup | ✅ **Complete** |
 | 1 | `KhalidToken.sol` (ERC20) + tests | ✅ **Complete** (14/14 tests pass) |
 | 2 | `KhalidNFT.sol` (ERC721) + tests | ✅ **Complete** (16/16 tests pass) |
-| 3 | `TokenToNFT.sol` (5 KHC → 1 NFT) + ownership transfer + tests | ⏳ Awaiting approval |
-| 4 | USDC → KHC purchase + treasury + tests | ⬜ Not started |
+| 3 | `TokenToNFT.sol` (5 KHC → 1 NFT) + ownership transfer + tests | ✅ **Complete** (18/18 tests pass) |
+| 4 | USDC → KHC purchase + treasury + tests | ⏳ Awaiting approval |
 | 5 | Deploy to Sepolia + Etherscan verify | ⬜ Not started |
 | 6 | React + Vite frontend DApp | ⬜ Not started |
 | 7 | Backend / IPFS helper (only if needed) | ⬜ Not started |
@@ -59,6 +59,7 @@ Beginner-friendly docs in [`docs/`](docs/):
 | [`docs/phase-0-setup.md`](docs/phase-0-setup.md) | Environment, Foundry setup, architecture diagram, command reference |
 | [`docs/phase-1-erc20.md`](docs/phase-1-erc20.md) | KhalidToken (ERC20) — functions, tests, security |
 | [`docs/phase-2-erc721.md`](docs/phase-2-erc721.md) | KhalidNFT (ERC721) — unique IDs, IPFS metadata, tests |
+| [`docs/phase-3-token-to-nft.md`](docs/phase-3-token-to-nft.md) | TokenToNFT — 5 KHC → 1 NFT, SafeERC20, reentrancy, tests |
 | [`docs/project-files.md`](docs/project-files.md) | **Har file ka ek-nazar summary/abstract** |
 
 ## Security highlights
@@ -77,9 +78,10 @@ Ek nazar me har file kya karti hai (detail: [`docs/project-files.md`](docs/proje
 |------|--------|--------------------|
 | `src/KhalidToken.sol` | 🟢 built + tested | ERC20 KHC token; 1,000,000 supply to admin; `onlyOwner` mint; 18 decimals. |
 | `src/KhalidNFT.sol` | 🟢 built + tested | ERC721URIStorage NFT; unique IDs (1,2,3…); per-token IPFS URI; `onlyOwner` `safeMint`. |
-| `src/TokenToNFT.sol` | ⬜ Phase 3–4 | (Planned) Owns the NFT; 5 KHC → 1 NFT; sells KHC for USDC. |
+| `src/TokenToNFT.sol` | 🟢 built + tested | Owns KhalidNFT; `buyNFT()` = 5 KHC → 1 NFT; admin-approved URIs; SafeERC20 + ReentrancyGuard; treasury withdraw. (USDC sale added Phase 4.) |
 | `test/KhalidToken.t.sol` | 🟢 14/14 pass | Foundry tests for KhalidToken on local EVM (no MetaMask needed). |
 | `test/KhalidNFT.t.sol` | 🟢 16/16 pass | Foundry tests for KhalidNFT — mint auth, IDs, URIs, transfers, ownership. |
+| `test/TokenToNFT.t.sol` | 🟢 18/18 pass | Foundry tests for TokenToNFT — buy, exact payment, reentrancy, exhaustion, ownership, withdraw. |
 | `foundry.toml` | ✅ | Foundry config: solc 0.8.28, remappings, RPC + Etherscan via env. |
 | `remappings.txt` | ✅ | `@openzeppelin/...` → `lib/` import shortcuts. |
 | `foundry.lock` / `.gitmodules` | ✅ | Lock library versions (OZ v5.7, forge-std v1.17). |
