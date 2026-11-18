@@ -1,15 +1,16 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { Contract, parseUnits, MaxUint256 } from 'ethers'
 import { ArrowLeft, Coins, Gem, ShieldCheck, Images } from 'lucide-react'
 import { useProject, runTx } from '../hooks/chain'
 import { useWallet } from '../lib/wallet'
 import { useToast } from '../lib/toast'
-import { Button, Input, Field, SpecRow, AddressChip, Spinner } from '../components/ui'
+import { Button, Input, Field, AddressChip, Spinner, Skeleton } from '../components/ui'
 import Schematic from '../components/Schematic'
 import { ErrorState, NotConfigured } from '../components/states'
 import WalletButton from '../components/WalletButton'
-import { ERC20_ABI, TOKEN_TO_NFT_ABI } from '../config/abis'
+import { ERC20_ABI, NFT_ABI, TOKEN_TO_NFT_ABI } from '../config/abis'
+import { ipfsToHttp } from '../config/contracts'
 import { formatAmount, readableError } from '../lib/format'
 
 export default function ProjectDetail() {
@@ -211,7 +212,55 @@ function BuyNFT({ data, doTx, soldOut }) {
 
 /* --------------------------------------------------------------- My NFTs */
 function MyNFTs({ data }) {
+  const { readProvider, account } = useWallet()
+  const [state, setState] = useState({ loading: true, items: [] })
   const n = data.balances?.nftBal ?? 0
+
+  useEffect(() => {
+    let cancelled = false
+    async function load() {
+      if (!account || !readProvider || n === 0) {
+        setState({ loading: false, items: [] })
+        return
+      }
+      setState({ loading: true, items: [] })
+      try {
+        const nft = new Contract(data.nft, NFT_ABI, readProvider)
+        // ERC721URIStorage has no enumeration — scan minted ids, keep the ones we own.
+        const total = data.minted || 0
+        const owners = await Promise.all(
+          Array.from({ length: total }, (_, i) => nft.ownerOf(i + 1).catch(() => null)),
+        )
+        const mine = []
+        owners.forEach((o, i) => {
+          if (o && o.toLowerCase() === account.toLowerCase()) mine.push(i + 1)
+        })
+        const items = await Promise.all(
+          mine.map(async (id) => {
+            let image = null
+            let name = `${data.nftSymbol} #${id}`
+            try {
+              const uri = await nft.tokenURI(id)
+              const meta = await (await fetch(ipfsToHttp(uri))).json()
+              if (meta?.image) image = ipfsToHttp(meta.image)
+              if (meta?.name) name = meta.name
+            } catch {
+              /* metadata unreachable — show placeholder */
+            }
+            return { id, image, name }
+          }),
+        )
+        if (!cancelled) setState({ loading: false, items })
+      } catch {
+        if (!cancelled) setState({ loading: false, items: [] })
+      }
+    }
+    load()
+    return () => {
+      cancelled = true
+    }
+  }, [account, readProvider, data.nft, data.minted, data.nftSymbol, n])
+
   return (
     <section className="mt-10 border-t border-hair/70 pt-8">
       <div className="mb-5 flex items-center gap-2.5">
@@ -223,17 +272,33 @@ function MyNFTs({ data }) {
         <p className="text-[14px] text-fg-dim">You don’t own any NFTs from this collection yet. Mint one above.</p>
       ) : (
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-          {Array.from({ length: n }).map((_, i) => (
-            <div key={i} className="plate overflow-hidden bg-ink-800">
-              <div className="grid aspect-square place-items-center border-b border-hair bg-ink">
-                <Gem className="h-7 w-7 text-fg-faint" strokeWidth={1.25} />
+          {(state.loading ? Array.from({ length: n }, (_, i) => ({ id: `s${i}`, skeleton: true })) : state.items).map(
+            (it) => (
+              <div key={it.id} className="plate overflow-hidden bg-ink-800">
+                <div className="aspect-square border-b border-hair bg-ink">
+                  {it.skeleton ? (
+                    <Skeleton className="h-full w-full rounded-none" />
+                  ) : it.image ? (
+                    <img src={it.image} alt={it.name} loading="lazy" className="h-full w-full object-cover" />
+                  ) : (
+                    <div className="grid h-full place-items-center">
+                      <Gem className="h-7 w-7 text-fg-faint" strokeWidth={1.25} />
+                    </div>
+                  )}
+                </div>
+                <div className="p-3">
+                  {it.skeleton ? (
+                    <Skeleton className="h-3 w-16" />
+                  ) : (
+                    <>
+                      <p className="truncate font-mono text-[12px] text-fg">{it.name}</p>
+                      <p className="mt-0.5 text-[11px] text-fg-faint">#{it.id} · on IPFS</p>
+                    </>
+                  )}
+                </div>
               </div>
-              <div className="p-3">
-                <p className="font-mono text-[12px] text-fg">{data.nftSymbol} #{i + 1}</p>
-                <p className="mt-0.5 text-[11px] text-fg-faint">Metadata on IPFS</p>
-              </div>
-            </div>
-          ))}
+            ),
+          )}
         </div>
       )}
     </section>

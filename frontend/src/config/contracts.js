@@ -48,6 +48,9 @@ export const IS_CONFIGURED = /^0x[a-fA-F0-9]{40}$/.test(FACTORY_ADDRESS)
 export const explorerAddress = (a) => (EXPLORER ? `${EXPLORER}/address/${a}` : null)
 export const explorerTx = (h) => (EXPLORER ? `${EXPLORER}/tx/${h}` : null)
 
-// Public IPFS gateway for rendering NFT media/metadata (ipfs:// -> https).
+// Public IPFS gateway for NFT media/metadata (ipfs:// -> https). Pinata's path
+// gateway serves content directly with CORS; ipfs.io/dweb.link are now
+// service-worker-only and fail plain fetch/img loads.
+export const IPFS_GATEWAY = 'https://gateway.pinata.cloud/ipfs/'
 export const ipfsToHttp = (uri) =>
-  uri?.startsWith('ipfs://') ? `https://ipfs.io/ipfs/${uri.slice('ipfs://'.length)}` : uri
+  uri?.startsWith('ipfs://') ? `${IPFS_GATEWAY}${uri.slice('ipfs://'.length)}` : uri
