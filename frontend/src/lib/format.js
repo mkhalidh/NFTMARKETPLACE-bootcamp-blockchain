@@ -24,6 +24,20 @@ export function readableError(err) {
   const code = err?.code
   if (code === 'ACTION_REJECTED' || code === 4001) return 'You rejected the request in your wallet.'
   if (code === 'INSUFFICIENT_FUNDS') return 'Not enough ETH to cover gas.'
+
+  // Decoded custom errors (ethers populates err.revert when the ABI has the error).
+  const revertName = err?.revert?.name || err?.info?.error?.data?.name
+  const named = {
+    InsufficientInventory: 'This project is out of token inventory — the admin must deposit more before you can buy.',
+    NoMetadataAvailable: 'No NFTs left to mint in this collection.',
+    ZeroAmount: 'Enter an amount greater than zero.',
+    ZeroOutput: 'That amount is too small to receive any tokens.',
+    InvalidRate: 'Rate must be greater than zero.',
+    InvalidPrice: 'Price must be greater than zero.',
+    EmptyBatch: 'Add at least one metadata URI.',
+  }
+  if (revertName && named[revertName]) return named[revertName]
+
   const reason = err?.reason || err?.shortMessage || err?.info?.error?.message || err?.message || ''
   if (/insufficient allowance/i.test(reason)) return 'Allowance too low — approve the amount first.'
   if (/insufficient balance/i.test(reason)) return 'Your balance is too low for this amount.'

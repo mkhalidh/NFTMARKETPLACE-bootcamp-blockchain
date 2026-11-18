@@ -52,4 +52,13 @@ export const TOKEN_TO_NFT_ABI = [
   'function setRate(uint256 newKhcPerUsdc)',
   'function withdrawTokens(address to, uint256 amount)',
   'function withdrawUSDC(address to, uint256 amount)',
+  // custom errors so ethers can decode reverts into readable names
+  'error InsufficientInventory(uint256 available, uint256 required)',
+  'error NoMetadataAvailable()',
+  'error ZeroAmount()',
+  'error ZeroOutput()',
+  'error InvalidRate()',
+  'error InvalidPrice()',
+  'error ZeroAddress()',
+  'error EmptyBatch()',
 ]
