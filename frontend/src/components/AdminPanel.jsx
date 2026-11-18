@@ -1,7 +1,18 @@
 import { useState } from 'react'
 import { Contract, parseUnits } from 'ethers'
+import { ImagePlus } from 'lucide-react'
 import { Button, Input, Field } from './ui'
+import { useToast } from '../lib/toast'
 import { ERC20_ABI, TOKEN_TO_NFT_ABI } from '../config/abis'
+
+function fileToBase64(file) {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader()
+    r.onload = () => resolve(r.result)
+    r.onerror = reject
+    r.readAsDataURL(file)
+  })
+}
 
 /**
  * Admin controls for one project. Rendered only to the project's on-chain owner
@@ -13,13 +24,72 @@ export default function AdminPanel({ data, doTx }) {
   const [uris, setUris] = useState('')
   const [wTok, setWTok] = useState('')
   const [wUsdc, setWUsdc] = useState('')
+  const [file, setFile] = useState(null)
+  const [nftName, setNftName] = useState('')
+  const [uploading, setUploading] = useState(false)
+  const toast = useToast()
 
   const invRaw = () => {
     try { return parseUnits(inv || '0', data.tokenDecimals) } catch { return 0n }
   }
 
+  async function uploadNft() {
+    if (!file) return
+    setUploading(true)
+    try {
+      const dataUrl = await fileToBase64(file)
+      const r = await fetch('/api/pin-nft', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ imageBase64: dataUrl, filename: file.name, contentType: file.type, name: nftName || file.name, description: '' }),
+      })
+      const j = await r.json().catch(() => ({ error: 'Bad response — run `npm run dev` with PINATA_JWT set in .env' }))
+      if (!r.ok || j.error) throw new Error(j.error || 'pin failed')
+      toast.push({ status: 'success', title: 'Pinned to IPFS', message: j.metadataUri })
+      await doTx(
+        async (s) => new Contract(data.tokenToNFT, TOKEN_TO_NFT_ABI, s).addMetadataURIs([j.metadataUri]),
+        { pending: 'Registering NFT on-chain', success: 'NFT added to collection', fail: 'Register failed' },
+      )
+      setFile(null)
+      setNftName('')
+    } catch (e) {
+      toast.push({ status: 'error', title: 'Upload failed', message: String(e?.message || e) })
+    } finally {
+      setUploading(false)
+    }
+  }
+
   return (
     <div className="grid gap-6 lg:grid-cols-2">
+      {/* upload image -> IPFS (Pinata) -> register NFT on-chain */}
+      <div className="space-y-3 rounded-[11px] border border-molten/30 bg-ink p-4 lg:col-span-2">
+        <div className="flex items-center gap-2">
+          <ImagePlus className="h-4 w-4 text-molten" strokeWidth={2} />
+          <span className="label text-fg">Add NFT from image — auto-pin to IPFS</span>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+          <Field label="Image file">
+            <input
+              type="file"
+              accept="image/*"
+              onChange={(e) => setFile(e.target.files?.[0] || null)}
+              className="block w-full text-[12px] text-fg-dim file:mr-3 file:cursor-pointer file:rounded-md file:border-0 file:bg-ink-700 file:px-3 file:py-2 file:text-[12px] file:text-fg hover:file:bg-ink-600"
+            />
+          </Field>
+          <Field label="NFT name">
+            <Input value={nftName} onChange={(e) => setNftName(e.target.value)} placeholder={file?.name || 'My NFT'} />
+          </Field>
+          <Button onClick={uploadNft} loading={uploading} disabled={!file}>
+            Upload &amp; add
+          </Button>
+        </div>
+        <p className="text-[11px] leading-relaxed text-fg-faint">
+          Pins the image + metadata to IPFS (Pinata) and registers it on-chain as a mintable NFT. Needs{' '}
+          <span className="font-mono text-fg-dim">npm run dev</span> with{' '}
+          <span className="font-mono text-fg-dim">PINATA_JWT</span> in <span className="font-mono text-fg-dim">.env</span>.
+        </p>
+      </div>
+
       {/* inventory: approve then deposit */}
       <div className="space-y-3">
         <Field label="Deposit token inventory" suffix={data.tokenSymbol} hint="Approve, then deposit — stocks the USDC→token sale.">
