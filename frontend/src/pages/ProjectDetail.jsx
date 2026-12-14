@@ -239,15 +239,17 @@ function MyNFTs({ data }) {
           mine.map(async (id) => {
             let image = null
             let name = `${data.nftSymbol} #${id}`
+            let isIpfs = false
             try {
               const uri = await nft.tokenURI(id)
+              isIpfs = uri.startsWith('ipfs://')
               const meta = await (await fetch(ipfsToHttp(uri))).json()
               if (meta?.image) image = ipfsToHttp(meta.image)
               if (meta?.name) name = meta.name
             } catch {
               /* metadata unreachable — show placeholder */
             }
-            return { id, image, name }
+            return { id, image, name, isIpfs }
           }),
         )
         if (!cancelled) setState({ loading: false, items })
@@ -292,7 +294,7 @@ function MyNFTs({ data }) {
                   ) : (
                     <>
                       <p className="truncate font-mono text-[12px] text-fg">{it.name}</p>
-                      <p className="mt-0.5 text-[11px] text-fg-faint">#{it.id} · on IPFS</p>
+                      <p className="mt-0.5 text-[11px] text-fg-faint">#{it.id} · {it.isIpfs ? 'on IPFS' : 'local'}</p>
                     </>
                   )}
                 </div>

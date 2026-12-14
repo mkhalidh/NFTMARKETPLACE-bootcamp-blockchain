@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="70%">
+      <stop offset="0%" stop-color="#1a120c"/>
+      <stop offset="55%" stop-color="#0d0e10"/>
+      <stop offset="100%" stop-color="#07080a"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ff6a1a" stop-opacity="0.55"/>
+      <stop offset="60%" stop-color="#ff4d00" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#ff4d00" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="sphere" cx="36%" cy="30%" r="75%">
+      <stop offset="0%" stop-color="#fff6e8"/>
+      <stop offset="18%" stop-color="#ffc98f"/>
+      <stop offset="42%" stop-color="#ff7a1f"/>
+      <stop offset="68%" stop-color="#8a2f00"/>
+      <stop offset="88%" stop-color="#2a0f04"/>
+      <stop offset="100%" stop-color="#120703"/>
+    </radialGradient>
+    <linearGradient id="rim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffd9a8" stop-opacity="0.9"/>
+      <stop offset="50%" stop-color="#ff6a1a" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#ffb066" stop-opacity="0.75"/>
+    </linearGradient>
+    <filter id="soft" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="26"/>
+    </filter>
+  </defs>
+
+  <rect width="800" height="800" fill="url(#bg)"/>
+  <circle cx="400" cy="380" r="330" fill="url(#glow)"/>
+  <ellipse cx="400" cy="640" rx="250" ry="34" fill="#000" opacity="0.55" filter="url(#soft)"/>
+
+  <circle cx="400" cy="380" r="188" fill="url(#sphere)"/>
+  <circle cx="400" cy="380" r="188" fill="none" stroke="url(#rim)" stroke-width="2.5"/>
+  <ellipse cx="330" cy="300" rx="52" ry="34" fill="#fff" opacity="0.5" transform="rotate(-28 330 300)" filter="url(#soft)"/>
+  <path d="M 250 470 Q 400 540 560 430" fill="none" stroke="#ffb066" stroke-width="3" opacity="0.35"/>
+
+  <g fill="#f5e9dc" font-family="ui-monospace, monospace" font-size="15" letter-spacing="4" opacity="0.55">
+    <text x="56" y="726">MOLTEN · 001</text>
+    <text x="612" y="726">KHC</text>
+  </g>
+  <rect x="56" y="64" width="34" height="3" fill="#ff6a1a" opacity="0.9"/>
+</svg>

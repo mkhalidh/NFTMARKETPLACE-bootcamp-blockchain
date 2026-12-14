@@ -61,7 +61,8 @@ contract DeployLocal is Script {
         uris[1] = "ipfs://bafkreieotfanv53h5j3nnfifu2c5efvem2corkwwzar3ra4q4pdwj3xwoy";
         TokenToNFT(t2n).addMetadataURIs(uris);
 
-        // 5. Give buyers test USDC (10,000 each).
+        // 5. Give test USDC: admin (creator) 100,000 + buyers 10,000 each.
+        usdc.mint(creator, 100_000e6);
         usdc.mint(ANVIL_1, 10_000e6);
         usdc.mint(ANVIL_2, 10_000e6);
         usdc.mint(ANVIL_3, 10_000e6);

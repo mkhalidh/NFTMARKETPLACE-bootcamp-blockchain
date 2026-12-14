@@ -33,6 +33,7 @@ Jab aap MetaMask connect karke **"Create Project"** dabate ho:
 ## 2. Token distribution (kaun ko kya milta)
 
 - **Creator (account[0]):** deploy par **1,000,000 KHC** (poori initial supply) iske wallet me.
+- **Creator (account[0]) USDC:** local deploy usay **100,000 MockUSDC** deta hai — admin khud bhi USDC se KHC kharid kar poora buyer flow test kar sakta hai.
 - **Buyers (account[1..3]):** local deploy unhe **10,000 MockUSDC** deta (test ke liye).
 - **TokenToNFT (sale):** creator isme **10,000 KHC inventory** deposit karta (USDC buyers ko bechne ke liye).
 

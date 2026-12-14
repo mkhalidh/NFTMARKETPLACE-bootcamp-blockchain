@@ -193,6 +193,9 @@ export async function runTx(getSigner, build, toast, labels) {
     toast.update(id, { status: 'success', title: labels.success, message: '', hash: tx.hash })
     return receipt
   } catch (e) {
+    // Tx rejected/failed: never leave the "Confirm in your wallet…" toast spinning.
+    // Drop the pending toast; the caller shows the readable error toast.
+    toast.dismiss(id)
     throw e // caller maps to a readable message + toast
   }
 }
